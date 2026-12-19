@@ -1,7 +1,7 @@
 ---
 title: "¿Cómo son los futuros inquilinos?"
 subtitle: "EDA de una encuesta de vivienda compartida"
-author: "Su nombre"
+author: "Erick Jiménez Domínguez"
 format:
   revealjs:
     slide-number: true
@@ -68,10 +68,75 @@ plt.xlabel("Años"); plt.ylabel("Pesos al mes")
 plt.show()
 ```
 
+## Perfil de convivencia: mascotas y fumadores
+
+```{python}
+pct_mascotas = (datos["mascotas"] == "con mascotas").mean() * 100
+pct_fumador = (datos["fumador"] == "si").mean() * 100
+med_con_m = datos.loc[datos["mascotas"] == "con mascotas", "presupuesto_renta"].median()
+med_sin_m = datos.loc[datos["mascotas"] == "sin mascotas", "presupuesto_renta"].median()
+med_fum = datos.loc[datos["fumador"] == "si", "presupuesto_renta"].median()
+med_nofum = datos.loc[datos["fumador"] == "no", "presupuesto_renta"].median()
+```
+
+Con mascotas: **`{python} f"{pct_mascotas:.1f}%"`** (mediana **`{python} f"${med_con_m:,.0f}"`**) · Fumadores: **`{python} f"{pct_fumador:.1f}%"`** (mediana **`{python} f"${med_fum:,.0f}"`**).
+
+```{python}
+etiquetas = ["Con mascotas", "Sin mascotas", "Fumador", "No fumador"]
+valores = [med_con_m, med_sin_m, med_fum, med_nofum]
+plt.figure(figsize=(8, 3.5))
+barras = plt.bar(etiquetas, valores, color=["#2E86AB", "#6C91BF", "#F18F01", "#A3B18A"])
+plt.ylabel("Presupuesto mediano (MXN)")
+for b, v in zip(barras, valores):
+    plt.text(b.get_x() + b.get_width() / 2, v + 180, f"${v:,.0f}", ha="center", va="bottom", fontsize=11)
+plt.ylim(0, max(valores) * 1.18)
+plt.tight_layout()
+plt.show()
+```
+
+::: {.notes}
+Diapositiva propia 1: compara la proporción y el presupuesto mediano según preferencia de mascotas y hábito de fumar; todas las cifras se recalculan directamente desde `inquilinos_limpio.csv` al renderizar.
+:::
+
+## Edad y presupuesto por nivel educativo
+
+```{python}
+res_niv = datos.groupby("nivel_educativo").agg(
+    personas=("id_inquilino", "count"),
+    edad_med=("edad", "median"),
+    renta_med=("presupuesto_renta", "median"),
+).reindex(niveles)
+pct_univ = (res_niv.loc["universitaria", "personas"] / res_niv["personas"].sum()) * 100
+```
+
+Entre quienes tienen dato válido, **`{python} f"{pct_univ:.1f}%"`** tiene nivel universitario; la renta mediana sube de **`{python} f"${res_niv.loc['primaria', 'renta_med']:,.0f}"`** a **`{python} f"${res_niv.loc['universitaria', 'renta_med']:,.0f}"`**.
+
+```{python}
+fig, axes = plt.subplots(1, 2, figsize=(8.5, 3.5))
+b1 = axes[0].bar(niveles, res_niv["edad_med"], color="#2E86AB")
+axes[0].set_title("Edad mediana (años)")
+axes[0].set_ylim(0, res_niv["edad_med"].max() * 1.22)
+for b, v in zip(b1, res_niv["edad_med"]):
+    axes[0].text(b.get_x() + b.get_width() / 2, v + 0.8, f"{v:.0f}", ha="center", fontsize=11)
+
+b2 = axes[1].bar(niveles, res_niv["renta_med"], color="#F18F01")
+axes[1].set_title("Renta mediana (MXN/mes)")
+axes[1].set_ylim(0, res_niv["renta_med"].max() * 1.22)
+for b, v in zip(b2, res_niv["renta_med"]):
+    axes[1].text(b.get_x() + b.get_width() / 2, v + 220, f"${v:,.0f}", ha="center", fontsize=11)
+plt.tight_layout()
+plt.show()
+```
+
+::: {.notes}
+Diapositiva propia 2: resume tamaño relativo, edad mediana y renta mediana para los tres niveles educativos; permite explicar que la diferencia económica de $1,000 entre niveles ocurre sin grandes cambios en la edad típica.
+:::
+
 ## Conclusiones
 
 ::: {.incremental}
 - Limpiar fue la mayor parte del trabajo.
 - El horario y el ritmo van de la mano.
 - El presupuesto sube con el nivel educativo.
+- Las preferencias de mascotas y fumar ayudan a segmentar compatibilidad entre compañeros.
 :::

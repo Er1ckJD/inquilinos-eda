@@ -1,0 +1,77 @@
+---
+title: "¿Cómo son los futuros inquilinos?"
+subtitle: "EDA de una encuesta de vivienda compartida"
+author: "Su nombre"
+format:
+  revealjs:
+    slide-number: true
+    embed-resources: true
+jupyter: python3
+execute:
+  echo: false
+---
+
+```{python}
+#| include: false
+from pathlib import Path
+import pandas as pd
+import matplotlib.pyplot as plt
+plt.rcParams["font.size"] = 13
+
+# «Usted está aquí»: sube carpetas hasta encontrar la raíz del proyecto (la que tiene README.md)
+RAIZ = next(p for p in [Path.cwd(), *Path.cwd().parents] if (p / "README.md").exists())
+crudos = pd.read_csv(RAIZ / "datos" / "crudos" / "ds_inquilinos_ruido.csv")
+datos = pd.read_csv(RAIZ / "datos" / "procesados" / "inquilinos_limpio.csv")
+r = datos["edad"].corr(datos["presupuesto_renta"])
+```
+
+## Los datos en una cifra
+
+Después de limpiar quedan **`{python} f"{len(datos):,}"` personas**.
+
+Se eliminaron `{python} len(crudos) - len(datos)` filas repetidas del archivo original.
+
+::: {.notes}
+Estas cifras no están escritas a mano: se calculan al renderizar.
+:::
+
+## Ritmo según el horario
+
+```{python}
+tabla = (pd.crosstab(datos["horario"], datos["ritmo"], normalize="index") * 100).round(1)
+tabla
+```
+
+. . .
+
+Quien trabaja de mañana suele ser **madrugador**; quien trabaja de noche, **nocturno**.
+
+## Presupuesto según nivel educativo
+
+```{python}
+niveles = ["primaria", "secundaria", "universitaria"]
+grupos = [datos.loc[datos["nivel_educativo"] == n, "presupuesto_renta"].dropna() for n in niveles]
+plt.figure(figsize=(8, 4))
+plt.boxplot(grupos, tick_labels=niveles)
+plt.ylabel("Pesos al mes")
+plt.show()
+```
+
+## Edad y presupuesto
+
+La correlación es **`{python} f"{r:.2f}"`**: positiva, pero **débil**.
+
+```{python}
+plt.figure(figsize=(8, 3.6))
+plt.scatter(datos["edad"], datos["presupuesto_renta"], s=5, alpha=0.2)
+plt.xlabel("Años"); plt.ylabel("Pesos al mes")
+plt.show()
+```
+
+## Conclusiones
+
+::: {.incremental}
+- Limpiar fue la mayor parte del trabajo.
+- El horario y el ritmo van de la mano.
+- El presupuesto sube con el nivel educativo.
+:::

@@ -1,0 +1,12 @@
+# Entorno virtual y cachés de Python (se recrean con requirements.txt)
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Archivos temporales de Quarto
+presentacion/*_files/
+.quarto/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

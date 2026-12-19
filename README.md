@@ -109,3 +109,38 @@ Todo, **excepto** la carpeta `.venv/` (ya está en `.gitignore`): los datos, el 
 ## Autoría
 
 Su nombre · Introducción a la Ciencia de Datos · Uso académico.
+
+---
+
+## Presentaciones incluidas
+
+1. **Quarto (`presentacion/presentacion_quarto.qmd` → `presentacion_quarto.html`):** incluye las diapositivas base más dos diapositivas propias con cifras calculadas por Python (*Perfil de convivencia: mascotas y fumadores* y *Edad y presupuesto por nivel educativo*) y notas de presentador (`::: {.notes}`).
+   ```bash
+   quarto render presentacion/presentacion_quarto.qmd
+   ```
+2. **Jupyter Slides (`presentacion/presentacion_jupyter.ipynb` → `presentacion_jupyter.slides.html`):** replica el análisis y las dos diapositivas propias con metadatos de Reveal.js (`slide`, `fragment`, `notes`).
+   ```bash
+   python -m nbconvert presentacion/presentacion_jupyter.ipynb --to slides --no-input
+   ```
+
+## Prueba de reproducibilidad
+
+Se clonó el repositorio en una carpeta limpia independiente y se ejecutaron en orden `codigo/01_limpiar_datos.py`, `codigo/02_explorar.py` y `codigo/03_verificar.py` con el entorno virtual del curso. Salida obtenida:
+
+```text
+✅ Datos limpios en datos/procesados/
+✅ Las 5 figuras en resultados/figuras/
+✅ Personas después de limpiar = 12,000  (obtuvo 12,000)
+✅ Mediana de edad = 34  (obtuvo 34.0)
+✅ Mediana de presupuesto = 9,300  (obtuvo 9,300)
+✅ Correlación edad-presupuesto = 0.17  (obtuvo 0.17)
+✅ Presupuesto mediano por nivel = 8,000 / 9,000 / 10,000  (obtuvo [8000.0, 9000.0, 10000.0])
+✅ Madrugadores entre quienes trabajan de mañana = 72.4 %  (obtuvo 72.4)
+✅ Presentación presentacion/presentacion_quarto.html
+
+🎉 Todo coincide con los resultados esperados.
+```
+
+Todas las rutas son relativas desde la raíz del proyecto y sin espacios.
+
+*Autor: Erick Jiménez Domínguez · 19 de diciembre de 2026*

@@ -144,3 +144,6 @@ Se clonó el repositorio en una carpeta limpia independiente y se ejecutaron en 
 Todas las rutas son relativas desde la raíz del proyecto y sin espacios.
 
 *Autor: Erick Jiménez Domínguez · 19 de diciembre de 2026*
+
+**Repositorio en GitHub:** https://github.com/Er1ckJD/inquilinos-eda
+
